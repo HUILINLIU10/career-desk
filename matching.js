@@ -12,6 +12,12 @@ const matchTiers = {
 
 // Entries are listed in priority order within each tier.
 const reviewedMatches = {
+  "verified-f75ce7a9-be6d-42f8-8795-a0402140b113": ["conditional", "竞品研究和推广数据复盘可迁移，英语工作能力与外派安排待确认。"],
+  "verified-d74c9b41-843e-4c65-9d1f-3a6924dd5b79": ["priority", "经营报表、数据分析和跨部门跟进与岗位职责接近。"],
+  "verified-87923105-aef7-4f81-873d-ac28f99b1a46": ["priority", "电商运营数据复盘和商家资料整理经验可迁移。"],
+  "verified-eee5e74c-6890-4a3a-8ba7-66532e616c26": ["priority", "企业客户资料、线索管理和台账维护与海外商务支持方向相近。"],
+  "sz-anker-management-coe": ["conditional", "行业研究、资料归档和节点推进可迁移，具体轮岗与业务侧重点需确认。"],
+  "sz-ktc-procurement-j11706": ["relevant", "经管专业与岗位条件相符，价格分析、资料核验和流程跟进可迁移。"],
   "sz-invt-market-analysis": ["priority", "行业跟踪与市场信息分析契合，2027 届宣讲岗位表明确列出经济学及本科。单岗入口与受理状态待核。"],
   "sz-ecoflow-integrated-marketing-en": ["priority", "新品推广、指标跟踪和活动复盘有相近经历。2027 届本科，六级满足证书选项，仍需展示英文读写。"],
   "sz-pudu-business-trainee": ["priority", "企业线索筛选、分级和台账维护与岗位职责直接对应。现有 JD 写明本科、专业不限，工作英语优先。单岗受理状态待核。"],

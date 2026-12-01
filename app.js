@@ -4,7 +4,7 @@ const stages = {todo:"待投递",ready:"简历已就绪",sent:"已投递",interv
 const industries = ["新能源","船舶港航","绿色制造","出海业务","其他"];
 const recordKinds = {job:"具体岗位",internship:"实习",announcement:"招聘公告",company:"企业线索"};
 const importedJobs = window.AUTUMN_JOBS ?? [];
-const seedJobs = [...window.SEED_JOBS,...importedJobs];
+const seedJobs = [...window.SEED_JOBS,...importedJobs].filter(job=>!confirmedClosed.has(job.id)).map(applyRecruitmentAudit);
 const jobKind = (job) => job.recordKind || (job.title.startsWith("目标公司") ? "company" : "job");
 const isImportedLead = (job) => job.id.startsWith("autumn-") && ["announcement","company"].includes(jobKind(job));
 const sortLabels = (labels) => [...new Set(labels.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN"));
@@ -16,7 +16,7 @@ const pageSize = 40;
 let page = 1;
 const recruitmentDate = new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Shanghai"});
 const views = {
-  all:["岗位总览","招聘清单","默认按岗位匹配度排序。招聘是否仍在受理以原文为准。"],
+  all:["岗位总览","招聘清单","按投递类别筛选。已复核有投递入口的岗位优先，同组按匹配度排列。"],
   track:["投递跟进","投递跟进","打开岗位更新阶段，记录投递日期、反馈和下次跟进。"],
   resume:["简历管理","一岗一简历","打开岗位编辑简历草稿，或批量关联已定制的 PDF。"]
 };
@@ -91,7 +91,9 @@ async function saveState(message) {
 }
 function allJobs() {
   const result=new Map(seedJobs.map((job)=>[job.id,job]));
-  for(const job of state.jobs) result.set(job.id,{...result.get(job.id),...job});
+  for(const job of state.jobs) {
+    if(!confirmedClosed.has(job.id)) result.set(job.id,{...result.get(job.id),...job});
+  }
   for(const id of state.removed) result.delete(id);
   return [...result.values()];
 }
@@ -119,8 +121,13 @@ function render() {
   const industry=$("industry").value;
   const kind=$("recordKind").value;
   const category=$("category").value;
+  const group=$("applicationGroup").value;
+  const recruiting=$("recruiting").value;
+  const today=recruitmentDate.format(new Date());
   const terms=$("search").value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const shown=jobs.filter((job)=>{
+    if(group && applicationGroup(job)!==group) return false;
+    if(recruiting && recruitmentStatus(job,jobKind(job),today)!==recruiting) return false;
     const stage=trackingStage(job);
     const stageMatch=!filter||stage===filter||(filter==="waiting"&&["todo","ready"].includes(stage))||(filter==="active"&&["sent","interview","offer"].includes(stage));
     if(isImportedLead(job)&&(activeView!=="all"||filter)) return false;
@@ -128,13 +135,15 @@ function render() {
     return stageMatch&&(!kind||activeView!=="all"||jobKind(job)===kind)&&(!category||job.category===category)&&(!industry||job.industry===industry)&&terms.every((term)=>searchText.includes(term));
   });
   const inOverview=activeView==="all";
-  const today=recruitmentDate.format(new Date());
-  const matches=inOverview ? new Map(shown.map((job)=>[job.id,matchFor(job,jobKind(job),isArchived(job),today)])) : new Map();
-  if(inOverview && $("sortOrder").value==="match") {
+  const matches=new Map(shown.map((job)=>[job.id,matchFor(job,jobKind(job),isArchived(job),today)]));
+  const statusOrder={entry:0,unknown:1,past:2,lead:3};
+  if($("sortOrder").value==="match") {
     shown.sort((a,b)=>{
       const first=matches.get(a.id);
       const second=matches.get(b.id);
-      return first.order-second.order
+      return Number(first.order>=4)-Number(second.order>=4)
+        || statusOrder[recruitmentStatus(a,jobKind(a),today)]-statusOrder[recruitmentStatus(b,jobKind(b),today)]
+        || first.order-second.order
         || first.orderWithinTier-second.orderWithinTier
         || second.direction-first.direction
         || Number(jobKind(a)==="internship")-Number(jobKind(b)==="internship");
@@ -156,7 +165,7 @@ function render() {
     const statusLabel=lead?recordKinds[jobKind(job)]:stage==="archived"?archiveStatus:stages[stage];
     const info=activeView==="resume"?(entry.attachment?"已关联附件":entry.resume?"已保存草稿":job.resumeMatch?"可批量关联 PDF":"待准备简历"):job.availability||"自建岗位";
     const match=matches.get(job.id);
-    const matchChip=match && match.order<6 ? '<span class="chip '+(match.order===0?"lilac":"")+'">'+safe(match.label)+'</span>' : "";
+    const matchChip=inOverview && match && match.order<6 ? '<span class="chip '+(match.order===0?"lilac":"")+'">'+safe(match.label)+'</span>' : "";
     const sub=activeView==="track"&&entry.followUp?"跟进 "+entry.followUp:job.deadline?"截止 "+job.deadline:job.checkedAt?"核查 "+job.checkedAt:job.availability?"截止待查":"";
     return '<button type="button" class="job-row" data-job="'+safe(job.id)+'"><span class="job-logo '+color+'">'+safe(job.badge||job.company.slice(0,1))+'</span><span class="job-copy"><strong>'+safe(job.title)+'</strong><span class="job-meta">'+safe([job.company,job.department,job.city,job.type].filter(Boolean).join(" · "))+'</span><span class="job-tags"><span class="chip '+color+'">'+safe(job.category||job.industry)+'</span>'+matchChip+'<span class="chip">'+safe(info)+'</span></span></span><span class="job-side"><span class="status-pill '+safe(lead||stage==="archived"?"closed":stage)+'">'+safe(statusLabel)+"</span>"+(sub?"<small>"+safe(sub)+"</small>":"")+'</span><i class="job-arrow" data-icon="chevron"></i></button>';
   }).join(""):'<p class="empty">当前筛选下没有招聘记录。</p>';
@@ -166,7 +175,7 @@ function setView(view) {
   activeView=view;
   page=1;
   $("kindFilter").hidden=view!=="all";
-  $("sortControl").hidden=view!=="all";
+
   document.querySelectorAll(".nav [data-view]").forEach((button)=>{
     const current=button.dataset.view===view;
     button.classList.toggle("current",current);
@@ -354,6 +363,8 @@ async function init() {
   $("formIndustry").innerHTML=options(sectors);
   $("recordKind").innerHTML=options({"":"全部信息类型",...recordKinds});
   $("category").innerHTML=options({"":"全部岗位方向",...asOptions(seedJobs.map((job)=>job.category))});
+  $("applicationGroup").innerHTML=options({"":"全部投递类别",...applicationGroups});
+  $("recruiting").innerHTML=options({"":"全部招聘状态",...recruitmentLabels});
   $("status").innerHTML=options({"":"全部状态",waiting:"待投或简历就绪",active:"已投 / 面试 / Offer",...stages,archived:archiveStatus});
   setView("all");
 }
@@ -362,7 +373,7 @@ function applyFilters() {
   render();
 }
 $("search").addEventListener("input",applyFilters);
-for(const id of ["industry","status","recordKind","category","sortOrder"]) $(id).addEventListener("change",applyFilters);
+for(const id of ["industry","status","recordKind","category","applicationGroup","recruiting","sortOrder"]) $(id).addEventListener("change",applyFilters);
 for(const [id,step] of [["previousPage",-1],["nextPage",1]]) {
   $(id).addEventListener("click",()=>{
     page+=step;

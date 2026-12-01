@@ -17,8 +17,9 @@
   <script src="./autumn-internship.js?v=20261201" defer></script>
   <script src="./autumn-announcement.js?v=20261201" defer></script>
   <script src="./autumn-company.js?v=20261201" defer></script>
-  <script src="./matching.js?v=20261201-fit" defer></script>
-  <script src="./app.js?v=20261201-fit" defer></script>
+  <script src="./matching.js?v=20261201-audit" defer></script>
+  <script src="./recruitment-audit.js?v=20261201-audit" defer></script>
+  <script src="./app.js?v=20261201-audit" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -89,7 +90,9 @@
             <div class="toolbar">
               <label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="搜索公司、岗位或城市" placeholder="搜索公司、岗位或城市"></label>
               <label class="select" id="kindFilter"><span class="sr-only">筛选信息类型</span><select id="recordKind"></select></label>
+              <label class="select"><span class="sr-only">筛选投递类别</span><select id="applicationGroup"></select></label>
               <label class="select"><span class="sr-only">筛选岗位方向</span><select id="category"></select></label>
+              <label class="select"><span class="sr-only">筛选招聘状态</span><select id="recruiting"></select></label>
               <label class="select"><span class="sr-only">筛选行业</span><select id="industry"></select></label>
               <label class="select"><span class="sr-only">筛选投递状态</span><select id="status"></select></label>
               <label class="select" id="sortControl"><span class="sr-only">岗位排序</span><select id="sortOrder"><option value="match">按匹配度排序</option><option value="original">按原清单顺序</option></select></label>
