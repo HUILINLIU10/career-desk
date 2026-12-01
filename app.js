@@ -2,8 +2,20 @@
 const $ = (id) => document.getElementById(id);
 const stages = {todo:"待投递",ready:"简历已就绪",sent:"已投递",interview:"面试中",offer:"已获 Offer",closed:"已结束"};
 const industries = ["新能源","船舶港航","绿色制造","出海业务","其他"];
+const recordKinds = {job:"具体岗位",internship:"实习",announcement:"招聘公告",company:"企业线索"};
+const importedJobs = window.AUTUMN_JOBS ?? [];
+const seedJobs = [...window.SEED_JOBS,...importedJobs];
+const jobKind = (job) => job.recordKind || (job.title.startsWith("目标公司") ? "company" : "job");
+const isImportedLead = (job) => job.id.startsWith("autumn-") && ["announcement","company"].includes(jobKind(job));
+const sortLabels = (labels) => [...new Set(labels.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN"));
+const asOptions = (labels) => Object.fromEntries(sortLabels(labels).map((label)=>[label,label]));
+const archiveStatus = "历史／暂缓";
+const isArchived = (job) => job.id.startsWith("autumn-") && /^(已过|原页显示关闭|本轮条件不符)/.test(job.availability);
+const trackingStage = (job) => state.entries[job.id]?.stage ?? (isArchived(job) ? "archived" : "todo");
+const pageSize = 40;
+let page = 1;
 const views = {
-  all:["岗位总览","目标岗位","根据岗位要求、专业门槛与现有经历排序。"],
+  all:["岗位总览","招聘清单","按信息类型、岗位方向和行业筛选。开放状态以招聘原文为准。"],
   track:["投递跟进","投递跟进","打开岗位更新阶段，记录投递日期、反馈和下次跟进。"],
   resume:["简历管理","一岗一简历","打开岗位编辑简历草稿，或批量关联已定制的 PDF。"]
 };
@@ -29,7 +41,8 @@ const safe = (value) => String(value ?? "").replace(/[&<>"']/g,(c)=>({"&":"&amp;
 const icon = (name) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name] ?? "")+"</svg>";
 const drawIcons = (node) => node.querySelectorAll("[data-icon]").forEach((element)=>{element.innerHTML=icon(element.dataset.icon);});
 const options = (entries) => Object.entries(entries).map(([value,label])=>'<option value="'+safe(value)+'">'+safe(label)+"</option>").join("");
-const industryOptions = Object.fromEntries(industries.map((entry)=>[entry,entry]));
+const supportedIndustries = new Set([...industries,...seedJobs.map((job)=>job.industry)]);
+const industryOptions = {...asOptions([...supportedIndustries].filter((sector)=>sector!=="其他")),其他:"其他"};
 const freshState = () => ({version:1,jobs:[],removed:[],entries:{}});
 let state=freshState();
 let activeView="all";
@@ -76,7 +89,7 @@ async function saveState(message) {
   }
 }
 function allJobs() {
-  const result=new Map(window.SEED_JOBS.map((job)=>[job.id,job]));
+  const result=new Map(seedJobs.map((job)=>[job.id,job]));
   for(const job of state.jobs) result.set(job.id,{...result.get(job.id),...job});
   for(const id of state.removed) result.delete(id);
   return [...result.values()];
@@ -92,9 +105,10 @@ function hasResume(job) {
 }
 function render() {
   const jobs=allJobs();
-  const count=(set)=>jobs.filter((job)=>set.includes(entryFor(job.id).stage)).length;
+  const trackedJobs=jobs.filter((job)=>!isImportedLead(job));
+  const count=(set)=>trackedJobs.filter((job)=>set.includes(trackingStage(job))).length;
   const stats=[
-    ["全部岗位",jobs.length,"target","",""],["待投递",count(["todo","ready"]),"calendar","gold","waiting"],
+    ["全部记录",jobs.length,"target","",""],["待投递",count(["todo","ready"]),"calendar","gold","waiting"],
     ["已投 / 面试 / Offer",count(["sent","interview","offer"]),"send","blue","active"],
     ["已备简历",jobs.filter(hasResume).length,"file","lilac","resume"]
   ];
@@ -102,24 +116,40 @@ function render() {
     '<button class="stat" data-filter="'+filter+'" aria-pressed="'+(filter==="resume"?activeView==="resume":activeView!=="resume"&&$("status").value===filter)+'"><i class="'+color+'">'+icon(shape)+'</i><div><strong>'+value+"</strong><span>"+label+"</span></div></button>").join("");
   const filter=$("status").value;
   const industry=$("industry").value;
-  const query=$("search").value.trim().toLocaleLowerCase();
+  const kind=$("recordKind").value;
+  const category=$("category").value;
+  const terms=$("search").value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const shown=jobs.filter((job)=>{
-    const stage=entryFor(job.id).stage;
+    const stage=trackingStage(job);
     const stageMatch=!filter||stage===filter||(filter==="waiting"&&["todo","ready"].includes(stage))||(filter==="active"&&["sent","interview","offer"].includes(stage));
-    return stageMatch&&(!industry||job.industry===industry)&&[job.company,job.title,job.department,job.city,job.industry].join(" ").toLocaleLowerCase().includes(query);
+    if(isImportedLead(job)&&(activeView!=="all"||filter)) return false;
+    const searchText=[job.company,job.title,job.department,job.city,job.industry,job.category,job.type].join(" ").toLocaleLowerCase();
+    return stageMatch&&(!kind||activeView!=="all"||jobKind(job)===kind)&&(!category||job.category===category)&&(!industry||job.industry===industry)&&terms.every((term)=>searchText.includes(term));
   });
-  $("resultCount").textContent="显示 "+shown.length+" 个岗位";
-  $("jobs").innerHTML=shown.length?shown.map((job)=>{
+  const pages=Math.max(1,Math.ceil(shown.length/pageSize));
+  page=Math.min(page,pages);
+  const offset=(page-1)*pageSize;
+  $("resultCount").textContent=shown.length?"第 "+(offset+1)+"–"+Math.min(offset+pageSize,shown.length)+" 条 · 共 "+shown.length+" 条":"共 0 条";
+  $("pagination").hidden=pages===1;
+  $("pageNumber").textContent=page+" / "+pages;
+  $("previousPage").disabled=page===1;
+  $("nextPage").disabled=page===pages;
+  $("jobs").innerHTML=shown.length?shown.slice(offset,offset+pageSize).map((job)=>{
     const entry=entryFor(job.id);
     const color=job.industry==="船舶港航"?"blue":job.industry==="绿色制造"?"gold":job.industry==="出海业务"?"lilac":"";
+    const lead=isImportedLead(job);
+    const stage=trackingStage(job);
+    const statusLabel=lead?recordKinds[jobKind(job)]:stage==="archived"?archiveStatus:stages[stage];
     const info=activeView==="resume"?(entry.attachment?"已关联附件":entry.resume?"已保存草稿":job.resumeMatch?"可批量关联 PDF":"待准备简历"):job.availability||"自建岗位";
-    const sub=activeView==="track"&&entry.followUp?"跟进 "+entry.followUp:job.deadline?"截止 "+job.deadline:job.availability?"截止待查":"";
-    return '<button type="button" class="job-row" data-job="'+safe(job.id)+'"><span class="job-logo '+color+'">'+safe(job.badge||job.company.slice(0,1))+'</span><span class="job-copy"><strong>'+safe(job.title)+'</strong><span class="job-meta">'+safe([job.company,job.department,job.city,job.type].filter(Boolean).join(" · "))+'</span><span class="job-tags"><span class="chip '+color+'">'+safe(job.industry)+'</span><span class="chip">'+safe(info)+'</span></span></span><span class="job-side"><span class="status-pill '+entry.stage+'">'+stages[entry.stage]+"</span>"+(sub?"<small>"+safe(sub)+"</small>":"")+'</span><i class="job-arrow" data-icon="chevron"></i></button>';
-  }).join(""):'<p class="empty">当前筛选下没有岗位。<br>可以调整筛选或添加一个岗位。</p>';
+    const sub=activeView==="track"&&entry.followUp?"跟进 "+entry.followUp:job.deadline?"截止 "+job.deadline:job.checkedAt?"核查 "+job.checkedAt:job.availability?"截止待查":"";
+    return '<button type="button" class="job-row" data-job="'+safe(job.id)+'"><span class="job-logo '+color+'">'+safe(job.badge||job.company.slice(0,1))+'</span><span class="job-copy"><strong>'+safe(job.title)+'</strong><span class="job-meta">'+safe([job.company,job.department,job.city,job.type].filter(Boolean).join(" · "))+'</span><span class="job-tags"><span class="chip '+color+'">'+safe(job.category||job.industry)+'</span><span class="chip">'+safe(info)+'</span></span></span><span class="job-side"><span class="status-pill '+safe(lead||stage==="archived"?"closed":stage)+'">'+safe(statusLabel)+"</span>"+(sub?"<small>"+safe(sub)+"</small>":"")+'</span><i class="job-arrow" data-icon="chevron"></i></button>';
+  }).join(""):'<p class="empty">当前筛选下没有招聘记录。</p>';
   drawIcons($("jobs"));
 }
 function setView(view) {
   activeView=view;
+  page=1;
+  $("kindFilter").hidden=view!=="all";
   document.querySelectorAll(".nav [data-view]").forEach((button)=>{
     const current=button.dataset.view===view;
     button.classList.toggle("current",current);
@@ -144,11 +174,11 @@ function detailContent(job,entry) {
   if(activeTab==="jd") return [
     job.availabilityDetail?block("招聘状态",'<div class="info">'+paragraph(job.availabilityDetail)+"</div>"):"",
     job.duties?.length?block("岗位职责",list(job.duties)):"",
-    job.requirements?.length?block("任职要求",list(job.requirements)):"",
+    job.requirements?.length?block(isImportedLead(job)?"招聘与核查信息":"任职要求",list(job.requirements)):"",
     job.description?block("补充 JD",paragraph(job.description)):"",
     job.school?block("院校与适配判断",paragraph(job.school)):"",
     block("招聘来源",'<div class="source-links">'+([...(job.sources??[]),...(job.source?[[job.source,"招聘原文"]]:[]),...(job.email?[["mailto:"+job.email,job.email]]:[])].map(([href,label])=>link(href,label)).join("")||"<p>暂无链接</p>")+"</div>"),
-    '<div class="field-actions"><button class="text-button" data-detail="edit">编辑岗位</button><button class="text-button danger" data-detail="remove">移除岗位</button></div>'
+    isImportedLead(job)?"":'<div class="field-actions"><button class="text-button" data-detail="edit">编辑岗位</button><button class="text-button danger" data-detail="remove">移除岗位</button></div>'
   ].join("");
   if(activeTab==="resume") return [
     job.tips?.length?block("这个岗位的改写重点",list(job.tips)):"",
@@ -169,11 +199,12 @@ function renderDetail() {
   const job=allJobs().find((item)=>item.id===activeJob);
   if(!job) return;
   const entry=entryFor(job.id);
-  const tabs={jd:"岗位 JD",resume:"定制简历",track:"进度与备注"};
+  const lead=isImportedLead(job);
+  const tabs=lead?{jd:"招聘信息"}:{jd:"岗位 JD",resume:"定制简历",track:"进度与备注"};
   const source=job.apply||job.source||job.sources?.[0]?.[0];
   const apply=source?link(source,job.applyLabel||"招聘入口").replace("<a ","<a class=\"secondary\" "):"";
-  $("jobDetail").innerHTML='<header class="drawer-head"><div class="drawer-top"><div><div class="eyebrow">'+safe(job.company)+'</div><h2 id="dialogTitle">'+safe(job.title)+'</h2></div><button class="icon-button" data-close="jobDialog" aria-label="关闭">'+icon("x")+'</button></div><p class="drawer-meta">'+safe([job.department,job.city,job.type,job.deadline?"截止 "+job.deadline:""].filter(Boolean).join(" · "))+'</p><div class="drawer-actions"><label class="stage-label" for="stage">投递阶段</label><select class="stage-select" id="stage">'+options(stages)+'</select>'+apply+'</div></header><div class="drawer-tabs" role="tablist" aria-label="岗位详情">'+Object.entries(tabs).map(([id,label])=>'<button class="drawer-tab" type="button" role="tab" id="tab-'+id+'" aria-controls="detailPanel" aria-selected="'+(activeTab===id)+'" data-tab="'+id+'">'+label+'</button>').join("")+'</div><div class="drawer-body" id="detailPanel" role="tabpanel" aria-labelledby="tab-'+activeTab+'">'+detailContent(job,entry)+"</div>";
-  $("stage").value=entry.stage;
+  $("jobDetail").innerHTML='<header class="drawer-head"><div class="drawer-top"><div><div class="eyebrow">'+safe(job.company)+'</div><h2 id="dialogTitle">'+safe(job.title)+'</h2></div><button class="icon-button" data-close="jobDialog" aria-label="关闭">'+icon("x")+'</button></div><p class="drawer-meta">'+safe([job.department,job.city,job.type,job.deadline?"截止 "+job.deadline:""].filter(Boolean).join(" · "))+'</p><div class="drawer-actions">'+(lead?"":'<label class="stage-label" for="stage">投递阶段</label><select class="stage-select" id="stage">'+options(stages)+'</select>')+apply+'</div></header><div class="drawer-tabs" role="tablist" aria-label="岗位详情">'+Object.entries(tabs).map(([id,label])=>'<button class="drawer-tab" type="button" role="tab" id="tab-'+id+'" aria-controls="detailPanel" aria-selected="'+(activeTab===id)+'" data-tab="'+id+'">'+label+'</button>').join("")+'</div><div class="drawer-body" id="detailPanel" role="tabpanel" aria-labelledby="tab-'+activeTab+'">'+detailContent(job,entry)+"</div>";
+  if(!lead) $("stage").value=entry.stage;
 }
 function openJob(id) {
   activeJob=id;
@@ -246,7 +277,7 @@ function validBackup(value) {
   if(!record(value)||value.version!==1||!Array.isArray(value.jobs)||!Array.isArray(value.removed)||!record(value.entries)) return false;
   if(!value.removed.every(isId)) return false;
   const fields=["city","type","deadline","source","description"];
-  if(!value.jobs.every((job)=>record(job)&&isId(job.id)&&str(job.company)&&str(job.title)&&industries.includes(job.industry)&&fields.every((key)=>str(job[key]))&&Object.keys(job).every((key)=>["id","company","title","industry",...fields].includes(key)))) return false;
+  if(!value.jobs.every((job)=>record(job)&&isId(job.id)&&str(job.company)&&str(job.title)&&supportedIndustries.has(job.industry)&&fields.every((key)=>str(job[key]))&&Object.keys(job).every((key)=>["id","company","title","industry",...fields].includes(key)))) return false;
   return Object.entries(value.entries).every(([id,entry])=>{
     if(!isId(id)||!record(entry)||!Object.hasOwn(stages,entry.stage)||!["resume","notes","followUp"].every((key)=>str(entry[key]))) return false;
     if(!Array.isArray(entry.history)||!entry.history.every((item)=>record(item)&&Object.hasOwn(stages,item.stage)&&str(item.at)&&Number.isFinite(Date.parse(item.at)))) return false;
@@ -299,13 +330,27 @@ async function init() {
     state=(await readState())??freshState();
   } catch {notify("浏览器存储暂不可用。请在使用后导出备份。");}
   drawIcons(document);
-  $("industry").innerHTML=options({"":"全部行业",...industryOptions});
-  $("formIndustry").innerHTML=options(industryOptions);
-  $("status").innerHTML=options({"":"全部状态",waiting:"待投或简历就绪",active:"已投 / 面试 / Offer",...stages});
+  const sectors={...industryOptions,...asOptions([...seedJobs,...state.jobs].map((job)=>job.industry))};
+  $("industry").innerHTML=options({"":"全部行业",...sectors});
+  $("formIndustry").innerHTML=options(sectors);
+  $("recordKind").innerHTML=options({"":"全部信息类型",...recordKinds});
+  $("category").innerHTML=options({"":"全部岗位方向",...asOptions(seedJobs.map((job)=>job.category))});
+  $("status").innerHTML=options({"":"全部状态",waiting:"待投或简历就绪",active:"已投 / 面试 / Offer",...stages,archived:archiveStatus});
   setView("all");
 }
-$("search").addEventListener("input",render);
-for(const id of ["industry","status"]) $(id).addEventListener("change",render);
+function applyFilters() {
+  page=1;
+  render();
+}
+$("search").addEventListener("input",applyFilters);
+for(const id of ["industry","status","recordKind","category"]) $(id).addEventListener("change",applyFilters);
+for(const [id,step] of [["previousPage",-1],["nextPage",1]]) {
+  $(id).addEventListener("click",()=>{
+    page+=step;
+    render();
+    $("resultCount").scrollIntoView({block:"nearest"});
+  });
+}
 document.querySelector(".nav").addEventListener("click",(event)=>{
   const button=event.target.closest("[data-view]");
   if(button) {

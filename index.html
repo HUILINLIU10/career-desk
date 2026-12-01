@@ -6,9 +6,18 @@
   <meta name="theme-color" content="#fff5f8">
   <meta name="description" content="跟进新能源、船舶、绿色制造与出海岗位，管理岗位简历与投递进度。">
   <title>求职工作台</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=20261201">
   <script src="./jobs.js?v=20261119-jobs" defer></script>
-  <script src="./app.js?v=20261119-jobs" defer></script>
+  <script src="./autumn-job-1.js?v=20261201" defer></script>
+  <script src="./autumn-job-2.js?v=20261201" defer></script>
+  <script src="./autumn-job-3.js?v=20261201" defer></script>
+  <script src="./autumn-job-4.js?v=20261201" defer></script>
+  <script src="./autumn-job-5.js?v=20261201" defer></script>
+  <script src="./autumn-job-6.js?v=20261201" defer></script>
+  <script src="./autumn-internship.js?v=20261201" defer></script>
+  <script src="./autumn-announcement.js?v=20261201" defer></script>
+  <script src="./autumn-company.js?v=20261201" defer></script>
+  <script src="./app.js?v=20261201" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -31,7 +40,7 @@
       </div>
     </aside>
     <main class="main">
-      <header class="topbar"><div class="crumb"><span>工作区</span><b aria-hidden="true">/</b><strong id="breadcrumb">岗位总览</strong></div><div class="updated"><span aria-hidden="true"></span>新增 43 条招聘记录 · 2026.11.19</div></header>
+      <header class="topbar"><div class="crumb"><span>工作区</span><b aria-hidden="true">/</b><strong id="breadcrumb">岗位总览</strong></div><div class="updated"><span aria-hidden="true"></span>秋招清单更新 · 2026.12.01</div></header>
       <div class="content">
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-art" aria-hidden="true">
@@ -78,11 +87,18 @@
             </header>
             <div class="toolbar">
               <label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="搜索公司、岗位或城市" placeholder="搜索公司、岗位或城市"></label>
+              <label class="select" id="kindFilter"><span class="sr-only">筛选信息类型</span><select id="recordKind"></select></label>
+              <label class="select"><span class="sr-only">筛选岗位方向</span><select id="category"></select></label>
               <label class="select"><span class="sr-only">筛选行业</span><select id="industry"></select></label>
               <label class="select"><span class="sr-only">筛选投递状态</span><select id="status"></select></label>
             </div>
-            <div class="results-bar"><span id="resultCount" aria-live="polite"></span><span>打开岗位查看详情 <i data-icon="arrow-right"></i></span></div>
+            <div class="results-bar"><span id="resultCount" aria-live="polite"></span><span>打开记录查看详情 <i data-icon="arrow-right"></i></span></div>
             <div class="job-list" id="jobs"></div>
+            <nav class="pagination" id="pagination" aria-label="招聘记录分页" hidden>
+              <button class="secondary" type="button" id="previousPage">上一页</button>
+              <span id="pageNumber" aria-live="polite"></span>
+              <button class="secondary" type="button" id="nextPage">下一页</button>
+            </nav>
           </section>
           <aside class="guide" aria-label="筛选依据">
             <div class="guide-icon" aria-hidden="true">💌</div>
@@ -122,4 +138,3 @@
   <input type="file" id="batchFile" accept=".pdf,.docx,.txt" multiple hidden><div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
-
