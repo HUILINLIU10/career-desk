@@ -7,7 +7,7 @@
   <meta name="description" content="跟进新能源、船舶、绿色制造与出海岗位，管理岗位简历与投递进度。">
   <title>求职工作台</title>
   <link rel="stylesheet" href="./styles.css?v=20261201">
-  <script src="./jobs.js?v=20261119-jobs" defer></script>
+  <script src="./jobs.js?v=20261201-fit" defer></script>
   <script src="./autumn-job-1.js?v=20261201" defer></script>
   <script src="./autumn-job-2.js?v=20261201" defer></script>
   <script src="./autumn-job-3.js?v=20261201" defer></script>
@@ -17,7 +17,8 @@
   <script src="./autumn-internship.js?v=20261201" defer></script>
   <script src="./autumn-announcement.js?v=20261201" defer></script>
   <script src="./autumn-company.js?v=20261201" defer></script>
-  <script src="./app.js?v=20261201" defer></script>
+  <script src="./matching.js?v=20261201-fit" defer></script>
+  <script src="./app.js?v=20261201-fit" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -91,6 +92,7 @@
               <label class="select"><span class="sr-only">筛选岗位方向</span><select id="category"></select></label>
               <label class="select"><span class="sr-only">筛选行业</span><select id="industry"></select></label>
               <label class="select"><span class="sr-only">筛选投递状态</span><select id="status"></select></label>
+              <label class="select" id="sortControl"><span class="sr-only">岗位排序</span><select id="sortOrder"><option value="match">按匹配度排序</option><option value="original">按原清单顺序</option></select></label>
             </div>
             <div class="results-bar"><span id="resultCount" aria-live="polite"></span><span>打开记录查看详情 <i data-icon="arrow-right"></i></span></div>
             <div class="job-list" id="jobs"></div>
