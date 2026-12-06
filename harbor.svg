@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 322" fill="none">
+<defs>
+ <pattern id="sea" width="63" height="45" patternUnits="userSpaceOnUse"><path d="m5 16 6 2 8-2m31 18 4 1 5-1" stroke="#b4ddd0" stroke-width="2"/></pattern>
+ <g id="pine"><path d="m-4 0 11-4 11 4-10 5z" fill="#648c68"/><path d="M-2 0v-14h4V0z" fill="#785d45"/><path d="m0-43-12 25h5l-10 12L0-2l15-5-8-12h4z" fill="#417963"/><path d="M0-43v41l15-5-8-12h4z" fill="#2d6658"/><path d="m-10-18 10-25-3 15z" fill="#75a27d"/></g>
+ <g id="rock"><path d="m-8 0 1-6 7-4 9 4 2 6-8 3z" fill="#a3b4a0"/><path d="m0-10 9 4 2 6-8 3z" fill="#778d80"/></g>
+ <g id="post"><path d="M-2 0v-15l3-1 2 2V0z" fill="#77634d"/><path d="m-2-15 3-2 2 2-2 2z" fill="#f3ddac"/></g>
+ <g id="flower" stroke="#fff2bf" stroke-width="2"><path d="M0 0v4m-2-2h4"/></g>
+</defs>
+<path fill="#8bc6ba" d="M0 0h600v322H0z"/><path fill="url(#sea)" d="M0 0h600v322H0z"/>
+<path d="m15 159 101-60 104-43 91-34 145 49 103 53 30 37-38 35-124 48-80 44-63 10-152-45-92-49z" fill="#a7d8c7"/>
+<path d="m39 155 88-57 102-37 78-30 119 38 101 43 36 39-40 34-102 42-92 46-42 9-151-44-73-43z" fill="#f1dcab"/>
+<path d="m50 145 85-46 96-35 75-29 115 36 87 37 45 36v15l-39 27-92 35-97 48-36 6-147-43-79-44-13-20z" fill="#a18f69"/>
+<path d="m140 216 151 43 33-7 97-47 95-35 37-26v15l-39 27-92 35-97 48-36 6-147-43z" fill="#bfac80"/>
+<path d="m50 145 85-46 96-35 75-29 115 36 87 37 45 36-39 27-92 35-97 48-36 6-147-43-79-44z" fill="#a9c78a"/>
+<path d="m65 145 69-37 110-38 63-26 92 31-74-4-75 24-127 40-41 24z" fill="#bcd397"/>
+<path d="m141 215 50-12 81 28 42 2 72-28-60 44-35 7z" fill="#91b77f"/>
+<path d="m106 191 66-17 62-10 61-18 31-58m-30 59 55 8 52 17 48 9" stroke="#92ae78" stroke-width="18" stroke-linejoin="round"/>
+<path d="m106 188 66-17 62-10 61-18 31-58m-30 59 55 8 52 17 48 9" stroke="#e6d5a6" stroke-width="15" stroke-linejoin="round"/>
+<g stroke="#bfaf8e" stroke-width="2"><path d="m181 169 5 1m61-15 8-1m56-41 3 2m57 45 6 2m-64-25 4 1"/></g>
+<!-- Timber quay, crane and a moored fishing boat -->
+<path d="m128 171 44 20-98 48-42-20z" fill="#765e48"/><path d="m128 165 44 20-98 48-42-20z" fill="#ceaa74"/>
+<path d="m45 207 43 20m-30-26 43 20m-30-26 43 20m-29-26 42 20m-29-26 43 20m-30-26 43 20" stroke="#a98960" stroke-width="2"/>
+<use href="#post" x="38" y="215"/><use href="#post" x="74" y="231"/><use href="#post" x="128" y="171"/>
+<path d="M114 178v-39l5-3 4 2v38z" fill="#795f47"/><path d="m104 140 7-5 34 12-6 5z" fill="#b98955"/><path d="M140 150v13m-2-2q2 7 5 1" stroke="#5a624f" stroke-width="2"/>
+<path d="m42 231 25 11-11 13-28-9-7-10z" fill="#30665c"/><path d="m43 227 24 11-12 11-26-8-8-9z" fill="#f3d9a1"/><path d="m37 230 16 6-5 6-15-6z" fill="#b86e50"/>
+<!-- Beacon on the upper terrace -->
+<path d="m271 92 44-19 43 17-39 22z" fill="#84a779"/><path d="m277 87 40-19 35 16-36 18z" fill="#ded3aa"/>
+<path d="m294 82 7-53 16-5 14 8 3 53-19 8z" fill="#fff2cc"/><path d="m317 24 14 8 3 53-19 8z" fill="#d4ccb0"/>
+<path d="m298 49 18 7 16-6 1 12-18 7-19-8z" fill="#cc7054"/><path d="m298 29 17 7 18-8v-4l-17-7-18 8z" fill="#365f54"/>
+<path d="M301 25V13l14-5 14 6v11l-14 6z" fill="#ffe3a1" stroke="#456858" stroke-width="2"/><path d="M315 17v12m-13-16 13 5 13-4" stroke="#54725d" stroke-width="2"/>
+<path d="m297 13 18-12 18 13-18 6z" fill="#bd7157"/><path d="m315 1 18 13-18 6z" fill="#935b48"/><path d="M308 89V76l6-2v17z" fill="#456955"/>
+<!-- Workshop, glazed roof, awning and workbench -->
+<path d="m434 150 30-18 51 20-33 19z" fill="#7ca080"/>
+<path d="m432 113 32-17 39 17v31l-32 17-39-17z" fill="#f2deaf"/><path d="m471 131 32-18v31l-32 17z" fill="#bda982"/>
+<path d="m426 115 24-28 26-12 35 32-39 24z" fill="#4f8f80"/><path d="m426 115 24-28 22 44z" fill="#e8c99c"/><path d="m450 87 28-13 33 33-39 24z" fill="#467d73"/><path d="m460 89 14-7 16 16-16 9z" fill="#b1d7c7" stroke="#315f59" stroke-width="2"/>
+<path d="m437 118 13 5v14l-13-5z" fill="#508377"/><path d="m454 128 12 5v23l-12-5z" fill="#846d50"/><path d="m479 132 15-8v10l-15 8z" fill="#567f70"/>
+<path d="m435 131 16 6-5 4-16-6z" fill="#cb795c"/><path d="m426 147 17 7-7 4-17-7z" fill="#9e805d"/><path d="M421 151v6m15 1v5" stroke="#725e48" stroke-width="3"/>
+<use href="#pine" x="130" y="117"/>
+<use href="#pine" x="146" y="113"/>
+<use href="#pine" x="161" y="120"/>
+<use href="#pine" x="210" y="88"/>
+<use href="#pine" x="228" y="91"/>
+<use href="#pine" x="378" y="93"/>
+<use href="#pine" x="393" y="94"/>
+<use href="#pine" x="404" y="99"/>
+<use href="#pine" x="225" y="218"/>
+<use href="#pine" x="210" y="215"/>
+<use href="#pine" x="363" y="212"/>
+<use href="#rock" x="90" y="154"/>
+<use href="#rock" x="191" y="130"/>
+<use href="#rock" x="250" y="208"/>
+<use href="#rock" x="389" y="126"/>
+<use href="#rock" x="520" y="153"/>
+<use href="#rock" x="345" y="79"/>
+<use href="#flower" x="155" y="149"/>
+<use href="#flower" x="162" y="146"/>
+<use href="#flower" x="246" y="181"/>
+<use href="#flower" x="253" y="179"/>
+<use href="#flower" x="343" y="173"/>
+<use href="#flower" x="354" y="177"/>
+<use href="#flower" x="425" y="109"/>
+<use href="#flower" x="421" y="115"/>
+<g transform="translate(500 244)"><path d="m-22 0 45-5-13 13-22 2z" fill="#397c73"/><path d="M1-5v-41" stroke="#73674f" stroke-width="2"/><path d="m-2-44-17 37 18-5z" fill="#fff2cf"/><path d="m4-33 12 23-12 2z" fill="#cf896b"/></g>
+</svg>

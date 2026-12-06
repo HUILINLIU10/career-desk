@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#edf3e9">
   <meta name="description" content="跟进新能源、船舶、绿色制造与出海岗位，管理岗位简历与投递进度。">
   <title>求职小岛</title>
-  <link rel="stylesheet" href="./styles.css?v=20261205-island">
+  <link rel="stylesheet" href="./styles.css?v=harbor2">
   <script src="./jobs.js?v=20261201-fit" defer></script>
   <script src="./autumn-job-1.js?v=20261201" defer></script>
   <script src="./autumn-job-2.js?v=20261201" defer></script>
@@ -21,6 +21,7 @@
   <script src="./matching.js?v=20261201-audit" defer></script>
   <script src="./recruitment-audit.js?v=20261201-audit" defer></script>
   <script src="./app.js?v=20261201-audit" defer></script>
+  <script src="./harbor.js?v=2" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -45,36 +46,29 @@
     <main class="main">
       <header class="topbar"><div class="crumb"><span>工作区</span><b aria-hidden="true">/</b><strong id="breadcrumb">岗位总览</strong></div><div class="updated"><span aria-hidden="true"></span>秋招清单更新 · 2026.12.02</div></header>
       <div class="content">
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-art" aria-hidden="true">
-            <svg viewBox="0 0 420 205" fill="none" focusable="false">
-              <circle cx="306" cy="47" r="23" fill="#f1a383"/>
-              <g stroke="#729d88" stroke-linecap="round"><path d="M43 94h68m8-1h16m207 6h54M73 66q6-4 13 1q6-7 11-5m45-19q5-3 10 1q5-6 10-4"/></g>
-              <path d="M13 145q43-19 83-4t89 3q68-24 135-9t100 3v67H0z" fill="#b7d9c9"/>
-              <path d="M89 145q30-22 55-22l31-25 30 8 36-28 22 19 35 11 23 23 25 11-40 12-57-3-41 12-65-4z" fill="#759d79"/>
-              <path d="m89 145 53-2 37-14 38 5 36-20 46 9 22 8 25 11-40 12-57-3-41 12-65-4z" fill="#3a705b"/>
-              <path d="m89 145 54 7 46 4 56-10 62 1 39-5-33 13-61-1-56 13-57-7z" fill="#e8d6a2"/>
-              <path d="m228 105 5-45h13l6 45z" fill="#fff8dd" stroke="#355d4c" stroke-width="1.7"/>
-              <path d="m231 78 17 4 1 10-19-4z" fill="#cd765e"/>
-              <path d="M230 61h19v-3h-19zm3-5V45h13v11z" fill="#ffe6ac" stroke="#355d4c" stroke-width="2"/>
-              <path d="m229 45 10-9 11 9zm8 60v-9a3 3 0 0 1 6 0v9z" fill="#315344"/>
-              <g fill="#295b49"><path d="m158 124 9-24 9 24zm11-5 10-28 10 28zm108-8 8-22 8 22z"/></g>
-              <g stroke="#507f6c" stroke-linecap="round"><path d="M74 165h31m13 7h18m158-5h44m-66 12h13m-94 5h24"/><path d="M22 186c38-28 61 4 115-6s73 16 123 8 72-23 113-16" stroke-dasharray="3 6"/></g>
-              <path d="m350 136 9-5v5zm9-6v-14l-9 14z" fill="#fffbe9"/><path d="m347 137 18-1-5 5h-9z" fill="#ae614d"/>
-            </svg>
+        <section class="harbor" aria-labelledby="hero-title">
+          <div class="harbor-intro">
+            <span class="harbor-season">2027 届 · 求职工作区</span>
+            <h1 id="hero-title">求职小岛</h1>
+            <p>从码头找岗位，到灯塔看进度，去工坊准备简历。</p>
+            <a class="harbor-direct" href="#search">直接找岗位 <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="hero-text">
-            <div class="hero-kicker"><span aria-hidden="true">●</span>2027 届 · 正式岗位</div>
-            <h1 id="hero-title">求职<span>小岛</span></h1>
-            <p>筛选心仪岗位，准备专属简历，记录每次投递和面试。</p>
-            <div class="hero-tags"><span>新能源</span><span>船舶港航</span><span>绿色制造</span><span>出海业务</span></div>
+          <div class="harbor-world">
+            <div class="harbor-map" tabindex="0" role="group" aria-label="港湾漫游地图" aria-describedby="harbor-help">
+              <img class="harbor-terrain" src="./harbor.svg?v=2" width="600" height="322" alt="">
+              <button class="port port-dock" type="button" data-port="all">职位码头</button>
+              <button class="port port-light" type="button" data-port="track">进度灯塔</button>
+              <button class="port port-shop" type="button" data-port="resume">简历工坊</button>
+              <svg class="explorer" aria-hidden="true" viewBox="0 0 22 31"><ellipse cx="12" cy="28" rx="9" ry="2.5" fill="#577762" opacity=".55"/><path d="M6 21h10v7h-4v-4h-2v4H6z" fill="#294b48"/><path d="M5 12h11l2 9-6 2-8-2z" fill="#c4593e" stroke="#75432e"/><path d="M7 8h9v6l-3 3-6-2z" fill="#f2c895"/><path d="M5 5h3V2h7l3 4v4H3V7h2z" fill="#ffe6a0" stroke="#826b47"/><path d="M5 7h13" stroke="#96614a"/><path d="M14 11h1v2h-1z" fill="#3c4337"/></svg>
+            </div>
+            <div class="harbor-controls"><p id="harbor-help">点路面移动，或聚焦地图后用方向键 / WASD 漫游。点击地标可直达。</p><button type="button" id="port-enter" disabled>靠近地标后进入</button><span class="sr-only" id="port-status" role="status"></span></div>
           </div>
         </section>
         <section class="stats" aria-label="投递统计" id="stats"></section>
         <div class="workspace">
           <section class="board" aria-labelledby="boardTitle">
             <header class="board-heading">
-              <div><div class="eyebrow"><i data-icon="grid"></i>工作清单</div><h2 id="boardTitle">目标岗位</h2><p id="boardDescription">根据岗位要求、专业门槛与现有经历排序。</p></div>
+              <div><div class="eyebrow"><i data-icon="grid"></i>工作清单</div><h2 id="boardTitle" tabindex="-1">目标岗位</h2><p id="boardDescription">根据岗位要求、专业门槛与现有经历排序。</p></div>
               <button class="primary" id="addJob"><i data-icon="plus"></i>添加岗位</button>
             </header>
             <div class="toolbar">
