@@ -356,6 +356,7 @@ async function init() {
   try {
     database=await openStorage();
     state=(await readState())??freshState();
+    $("migrationOpen").disabled=false;
   } catch {notify("浏览器存储暂不可用。请在使用后导出备份。");}
   drawIcons(document);
   const sectors={...industryOptions,...asOptions([...seedJobs,...state.jobs].map((job)=>job.industry))};

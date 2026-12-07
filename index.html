@@ -20,8 +20,9 @@
   <script src="./recruitment-20261202.js?v=20261205-cq2" defer></script>
   <script src="./matching.js?v=20261201-audit" defer></script>
   <script src="./recruitment-audit.js?v=20261201-audit" defer></script>
-  <script src="./app.js?v=20261201-audit" defer></script>
+  <script src="./app.js?v=20261207-migration" defer></script>
   <script src="./harbor.js?v=2" defer></script>
+  <script src="./migration.js?v=1" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -37,6 +38,7 @@
       </div>
       <div class="side-bottom">
         <div class="side-label">数据管理</div>
+        <button class="nav-item" id="migrationOpen" disabled>迁移投递记录</button>
         <button class="nav-item" id="export"><i data-icon="download"></i>导出备份</button>
         <button class="nav-item" id="import"><i data-icon="upload"></i>导入备份</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -105,6 +107,7 @@
     </main>
   </div>
   <dialog id="jobDialog" class="drawer" aria-labelledby="dialogTitle"><div id="jobDetail"></div></dialog>
+  <dialog id="migrationDialog" aria-labelledby="migrationTitle" class="edit-dialog"><h2 id="migrationTitle">迁移投递记录</h2><p>只在本机生成岗位、状态和日期文件。附件、简历草稿和招聘链接不写入文件。</p><p id="migrationCount" role="status"></p><label><input id="migrationNotes" type="checkbox" style="width:auto;min-height:0"> 包含备注（请先核对联系方式与证件信息）</label><div class="field-actions"><button class="primary" id="migrationDownload" disabled>保存迁移文件</button><a rel="noreferrer noopener" target="_blank" href="https://career-desk-green-global.nimble-rain-4213.chatgpt.site/#cloud">去私有站预览导入</a><button class="secondary" data-close="migrationDialog">关闭</button></div></dialog>
   <dialog id="editDialog" class="edit-dialog" aria-labelledby="editTitle">
     <form id="jobForm">
       <header class="edit-header"><div><div class="eyebrow">岗位管理</div><h2 id="editTitle">添加岗位</h2></div><button type="button" class="icon-button" data-close="editDialog" aria-label="关闭"><i data-icon="x"></i></button></header>
